@@ -33,16 +33,19 @@
   /* ---------- Top bar ---------- */
   .bar {
     position: sticky; top: 0; z-index: 5;
-    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
-    padding: 10px 18px;
+    display: flex; flex-wrap: nowrap; align-items: center; gap: 10px;
+    padding: 10px 18px; white-space: nowrap;
+    overflow-x: auto; scrollbar-width: thin;   /* only on a very narrow window; normally everything fits */
     background: var(--brand-deep); color: #fff;
   }
-  .bar h1 { margin: 0 8px 0 0; font-size: 16px; font-weight: 600; }
-  .bar #layout { min-width: 0; }
-  .bar select { min-height: 36px; border-radius: 8px; border: 0; padding: 0 10px; color: var(--ink); min-width: 260px; }
+  .bar h1 { margin: 0 6px 0 0; font-size: 16px; font-weight: 600; flex: 0 0 auto; }
+  .bar select { min-height: 36px; border-radius: 8px; border: 0; padding: 0 8px; color: var(--ink); min-width: 0; text-overflow: ellipsis; }
+  .bar #date { flex: 0 1 250px; }
+  .bar #layout { flex: 0 1 170px; }
+  .bar .btn { flex: 0 0 auto; }
   .bar input[type=date] { min-height: 36px; border-radius: 8px; border: 0; padding: 0 10px; color: var(--ink); font: inherit; }
   .bar .spacer { flex: 1; }
-  .bar .status { font-size: 13px; color: #CFE3C0; }
+  .bar .status { font-size: 13px; color: #CFE3C0; min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
   .bar .status.dirty { color: #FFE7A3; }
   .btn { min-height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--tint-line); background: var(--card); color: var(--ink); font-weight: 500; }
   .btn.primary { background: var(--brand); border-color: var(--brand); color: #10160C; }
@@ -50,7 +53,12 @@
   .btn:disabled { opacity: .6; cursor: default; }
   .bar .btn { border-color: transparent; }
   .bar a.btn { display: inline-flex; align-items: center; text-decoration: none; }
-  .bar a.help { color: #CFE3C0; font-size: 13px; }
+  /* Narrower windows: drop the title, then shorten the two link buttons. */
+  @media (max-width: 1240px) { .bar h1 { display: none; } }
+  @media (max-width: 1000px) { .bar .long { display: none; } }
+  @media (min-width: 1001px) { .bar .short { display: none; } }
+  .foot { text-align: center; font-size: 13px; color: var(--muted); padding: 0 18px 24px; }
+  .foot a { color: var(--brand-mid); font-weight: 500; }
 
   /* ---------- Layout ---------- */
   .layout { display: grid; grid-template-columns: minmax(420px, 1fr) minmax(360px, 560px); gap: 18px; padding: 18px; align-items: start; }
@@ -106,6 +114,18 @@
   .team label { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--muted); }
   .team label.wide { grid-column: 1 / -1; }
   .team input { height: 30px; border: 1px solid var(--line); border-radius: 7px; padding: 0 8px; font: inherit; font-size: 13px; color: var(--ink); }
+  /* "Change who's on": the linked services' people, written straight to the Sheet. */
+  .sched summary { cursor: pointer; font-size: 13px; font-weight: 600; }
+  .sched summary span { font-weight: 400; color: var(--muted); }
+  .sched .hint { margin: 4px 0 8px; }
+  .sched h4 { grid-column: 1 / -1; margin: 6px 0 0; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--brand-mid); }
+  .sched-meta { min-height: 15px; font-size: 11px; color: var(--muted); }
+  .sched-meta b { color: var(--ink); font-weight: 600; }
+  .sched-meta .ok { color: #2E7D32; font-weight: 600; }
+  .sched-meta .bad { color: var(--danger); }
+  .sched-meta .out { background: #FCE4E4; color: #9B1C1C; border-radius: 4px; padding: 0 4px; font-weight: 600; }
+  .sched-meta button { border: 0; background: none; padding: 0; font: inherit; color: var(--brand-mid); font-weight: 600; text-decoration: underline; cursor: pointer; }
+  .sched label.is-out input { border-color: #9B1C1C; background: #FCE4E4; }
   .cancel-toggle { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; font-weight: 500; }
   .panel.is-off .panel-head { background: #FCE4E4; }
   .reason { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--muted); max-width: 420px; }
@@ -218,20 +238,19 @@
     <h1>Order of Service</h1>
     <select id="date" aria-label="Date"></select>
     <input type="date" id="customDate" aria-label="Date for the custom sheet" hidden>
-    <select id="layout" aria-label="Sheet size">
-      <option value="third">3 per page (third sheet)</option>
-      <option value="half">2 per page (half sheet)</option>
-      <option value="sixth">6 per page (Wednesday)</option>
-      <option value="duplex">3 per page, two-sided (evening on the back)</option>
+    <select id="layout" aria-label="Sheet size" title="Sheet size">
+      <option value="third" title="Third sheet, three across a letter page">3 per page</option>
+      <option value="half" title="Half sheet, two across a letter page">2 per page</option>
+      <option value="sixth" title="Wednesday: three across and two down">6 per page (Wed)</option>
+      <option value="duplex" title="Three per page, two-sided, with the evening on the back (the musicians&rsquo; copy)">3 per page, 2-sided</option>
     </select>
     <span class="spacer"></span>
     <span class="status" id="status"></span>
     <button type="button" class="btn" id="saveBtn">Save</button>
     <button type="button" class="btn" id="pdfBtn" title="Saves one copy at its own size into Orders of Service in Drive, for the team email">Save PDF</button>
     <button type="button" class="btn primary" id="printBtn">Print</button>
-    <a class="btn" id="packetLink" href="packet.html" title="Pick the song PDFs and combine them into one">Song packet</a>
-    <a class="btn" id="editLink" href="edit.html" title="Change who's on or the songs for a service, from a phone or here">Edit schedule</a>
-    <a class="help" href="leader-guide.html" target="_blank" rel="noopener">Help</a>
+    <a class="btn" id="packetLink" href="packet.html" title="Pick the song PDFs and combine them into one"><span class="long">Song packet</span><span class="short">Packet</span></a>
+    <a class="btn" id="editLink" href="edit.html" title="Change who's on or the songs for a service, from a phone or here"><span class="long">Edit schedule</span><span class="short">Schedule</span></a>
   </div>
 
   <div class="layout">
@@ -246,6 +265,9 @@
     </div>
   </div>
 
+  <footer class="foot">Need help? Open the <a href="leader-guide.html" target="_blank" rel="noopener">leader guide</a>.</footer>
+
+  <datalist id="schedPeople"></datalist>
   <div id="printArea"></div>
 
   <dialog id="codeDialog">
@@ -352,6 +374,8 @@
   const SINGER_ROWS = [['Soprano', 'Tenor'], ['Alto', 'Bass'], ['Alt (Women)', 'Alt (Men)']];
   const SINGER_LABEL = { 'Alt (Women)': 'Alt', 'Alt (Men)': 'Alt' };
   const MEDIA = [['Slides', 'Slides'], ['House Audio', 'House'], ['Livestream Audio', 'Stream'], ['Video Mixer', 'Video']];
+
+  const SHORT_SERVICE = { 'Sunday AM': 'AM', 'Sunday PM': 'PM', 'Wednesday': 'Wed' };   // the date picker; ✓ = saved
 
   const $ = (sel) => document.querySelector(sel);
   let services = [];
@@ -620,9 +644,9 @@
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const current = $('#date').value;
     $('#date').innerHTML = dates.map((d) => {
-      const names = services.filter((s) => s.date === d).map((s) => s.service).join(', ');
+      const names = services.filter((s) => s.date === d).map((s) => SHORT_SERVICE[s.service] || s.service).join(', ');
       const done = services.some((s) => s.date === d && saved.orders[d + '|' + s.service]);
-      return '<option value="' + d + '">' + esc(fmt(d, { weekday: 'short', month: 'short', day: 'numeric' })) + ' · ' + esc(names) + (done ? '  ✓ saved' : '') + '</option>';
+      return '<option value="' + d + '">' + esc(fmt(d, { weekday: 'short', month: 'short', day: 'numeric' })) + ' · ' + esc(names) + (done ? '  ✓' : '') + '</option>';
     }).join('');
     // Custom sheets that are saved, or started on this computer, from two weeks back on.
     const from = new Date(today); from.setDate(from.getDate() - 14);
@@ -640,7 +664,7 @@
       [...customs].sort().map(([k, isSaved]) => {
         const [d, kind] = k.split('|');
         return '<option value="custom|' + esc(k) + '">' + esc(fmt(d, { weekday: 'short', month: 'short', day: 'numeric' })) + ' · Custom ' + kind +
-          (isSaved ? '  ✓ saved' : '  (not saved)') + '</option>';
+          (isSaved ? '  ✓' : '  (not saved)') + '</option>';
       }).join('') + '</optgroup>';
     const values = [...$('#date').options].map((o) => o.value);
     const firstUpcoming = dates.find((d) => parseDate(d) >= today) || dates[0] || 'new|Sunday';
@@ -685,9 +709,173 @@
         '</select><button type="button" class="btn small" data-act="add">Add</button></div>' +
         '<div class="opts"><label><input type="checkbox" data-act="credits"' + (part.order.credits !== false ? ' checked' : '') + '> Show team credits</label>' +
         (needsLeader ? '<label>Music leader <input type="text" data-act="leader" value="' + esc(part.order.leader || '') + '" placeholder="Name"></label>' : '') +
-        '</div>' + (part.custom ? teamHtml(part) : '') + '</div></section>';
+        '</div>' + (part.custom ? teamHtml(part) : schedHtml(part)) + '</div></section>';
     }).join('') + emailHtml();
   }
+
+  // ---------- Change who's on (writes to the Sheet) ----------
+  // The same editData / setCell actions as the phone editor (edit.html): every row the Sheet has for the
+  // service, with rotation flags, plus the names and sub lists for suggestions. Loaded when a box is opened.
+  let sched = null;           // the editData reply
+  let schedAt = 0;
+  let schedLoading = null;
+  const schedOpen = new Set(); // part keys whose box is open, so it stays open when the editor redraws
+  const SCHED_STALE_MS = 60 * 1000;
+  const weekOfMonth = (key) => Math.ceil(parseDate(key).getDate() / 7);
+
+  const schedService = (part) => sched && sched.services.find((x) => x.date === part.svc.date && x.service === part.svc.service);
+  // The people rows: sections where the rotation fills at least one row (accompanists, singers, media).
+  function schedRows(part) {
+    const s = schedService(part);
+    if (!s) return [];
+    const rotSections = new Set(s.rows.filter((r) => r.rot || r.reset).map((r) => r.section));
+    return s.rows.map((r, i) => ({ r, i })).filter(({ r }) => rotSections.has(r.section) && r.section !== 'Songs' && r.role !== 'Service Notes');
+  }
+  function usualFor(part, row) {
+    const role = row.role === 'Prelude' ? 'Piano' : row.role;
+    const r = (sched.rotation || []).find((x) => x.service === part.svc.service && x.section === row.section && x.role === role);
+    return r ? (r.weeks[weekOfMonth(part.svc.date) - 1] || '') : null;
+  }
+  function awayIn(part, value) {
+    const v = String(value || '').toLowerCase();
+    return ((sched.away || {})[part.key] || []).filter((n) => n && v.includes(n.toLowerCase()));
+  }
+
+  function schedMeta(part, i, status) {
+    const row = schedService(part).rows[i];
+    const bits = [];
+    if (status) bits.push(status);
+    const out = awayIn(part, row.value);
+    if (out.length) bits.push('<span class="out">' + esc(out.join(', ')) + ' out</span>');
+    if (!status) {
+      const usual = usualFor(part, row);
+      if (row.rot) bits.push('Rotation');
+      else if (row.reset) bits.push('Rotation has ' + (usual ? '<b>' + esc(usual) + '</b>' : usual === '' ? 'nobody' : 'someone') +
+        ' · <button type="button" data-sched-reset="' + i + '">Use rotation</button>');
+    }
+    return bits.join(' · ');
+  }
+
+  function schedBody(part) {
+    if (!sched) return '<p class="hint">Loading the schedule…</p>';
+    const rows = schedRows(part);
+    if (!rows.length) return '<p class="hint">This service isn’t on the schedule, so there’s no one to change here.</p>';
+    // Grouped by section in the order the sections first appear, even if a row sits apart in the Sheet.
+    const sections = [...new Set(rows.map(({ r }) => r.section))];
+    rows.sort((a, b) => sections.indexOf(a.r.section) - sections.indexOf(b.r.section) || a.i - b.i);
+    let html = '';
+    let section = null;
+    rows.forEach(({ r, i }) => {
+      if (r.section !== section) { section = r.section; html += '<h4>' + esc(section) + '</h4>'; }
+      html += '<label' + (awayIn(part, r.value).length ? ' class="is-out"' : '') + ' data-sched-row="' + i + '">' + esc(r.role) +
+        '<input type="text" list="schedPeople" data-sched="' + i + '" value="' + esc(r.value) + '" placeholder="Nobody" autocomplete="off">' +
+        '<span class="sched-meta">' + schedMeta(part, i) + '</span></label>';
+    });
+    return '<div class="team-grid">' + html + '</div>';
+  }
+
+  function schedHtml(part) {
+    const open = schedOpen.has(part.key);
+    return '<details class="team sched"' + (open ? ' open' : '') + '><summary>Change who’s on <span>(accompanists, singers, media)</span></summary>' +
+      '<p class="hint">Each change saves to the Music Schedule Sheet as soon as you leave the box. Then click Save so the team iPads show it too.</p>' +
+      '<div class="sched-body">' + (open ? schedBody(part) : '') + '</div></details>';
+  }
+
+  function fillOpenSched() {
+    document.querySelectorAll('#editor details.sched[open]').forEach((d) => {
+      const part = partOf(d);
+      if (part) d.querySelector('.sched-body').innerHTML = schedBody(part);
+    });
+  }
+
+  async function loadSched(force) {
+    if (!force && sched && Date.now() - schedAt < SCHED_STALE_MS) return;
+    if (!schedLoading) {
+      schedLoading = (async () => {
+        try {
+          const res = await withCode('editData', {});
+          if (!res) throw new Error('Changing who’s on needs the order of service code.');
+          sched = res;
+          schedAt = Date.now();
+          $('#schedPeople').innerHTML = (sched.people || []).map((n) => '<option value="' + esc(n) + '">').join('');
+        } finally { schedLoading = null; }
+      })();
+    }
+    try {
+      await schedLoading;
+      fillOpenSched();
+    } catch (err) {
+      document.querySelectorAll('#editor details.sched[open] .sched-body').forEach((b) => {
+        b.innerHTML = '<p class="hint" style="color:var(--danger)">' + esc(err.message) + '</p>';
+      });
+    }
+  }
+
+  // Keeps the builder's copy of the schedule in step with the Sheet, so the preview shows the new name.
+  function setScheduleValue(svc, row, value) {
+    const k = svc.items.findIndex((it) => it.role === row.role);
+    if (!value) { if (k >= 0) svc.items.splice(k, 1); }
+    else if (k >= 0) svc.items[k].value = value;
+    else svc.items.push({ section: row.section, role: row.role, value });
+  }
+
+  async function saveSched(part, i, value, reset) {
+    const row = schedService(part).rows[i];
+    const label = document.querySelector('#editor [data-p="' + sheet.indexOf(part) + '"] [data-sched-row="' + i + '"]');
+    const input = label && label.querySelector('input');
+    const meta = label && label.querySelector('.sched-meta');
+    value = reset ? '' : String(value).trim();
+    if (!reset && value === row.value) { if (input) input.value = row.value; return; }
+    const hadRotation = row.rot || row.reset;
+    if (input) input.disabled = true;
+    if (meta) meta.innerHTML = 'Saving…';
+    let status;
+    try {
+      const res = await withCode('setCell', { date: part.svc.date, service: part.svc.service, role: row.role, value, was: row.value, reset: !!reset });
+      if (!res) { status = ''; return; }
+      row.value = res.value;
+      row.rot = !!res.rot;
+      row.reset = !row.rot && hadRotation;
+      setScheduleValue(part.svc, row, res.value);
+      status = res.status === 'conflict'
+        ? '<span class="bad">Someone changed this in the Sheet' + (row.value ? ' to “' + esc(row.value) + '”' : '') + '. Yours wasn’t saved; type it again to replace theirs.</span>'
+        : '<span class="ok">Saved to the Sheet ✓</span>';
+      changed(part);   // redraws the preview, and Save refreshes what the iPads show
+    } catch (err) {
+      status = '<span class="bad">' + esc(err.message) + '</span>';
+    } finally {
+      if (input) { input.disabled = false; input.value = row.value; }
+      if (label) label.classList.toggle('is-out', awayIn(part, row.value).length > 0);
+      if (meta) meta.innerHTML = schedMeta(part, i, status);
+      if (meta && status && status.includes('class="ok"')) setTimeout(() => { if (meta.isConnected) meta.innerHTML = schedMeta(part, i); }, 3000);
+    }
+  }
+
+  // <details> toggle events don't bubble, so listen while they go down.
+  $('#editor').addEventListener('toggle', (e) => {
+    if (!e.target.matches || !e.target.matches('details.sched')) return;
+    const part = partOf(e.target);
+    if (!part) return;
+    if (e.target.open) {
+      schedOpen.add(part.key);
+      e.target.querySelector('.sched-body').innerHTML = schedBody(part);
+      loadSched();
+    } else schedOpen.delete(part.key);
+  }, true);
+  $('#editor').addEventListener('change', (e) => {
+    if (e.target.dataset.sched === undefined) return;
+    const part = partOf(e.target);
+    if (part && schedService(part)) saveSched(part, Number(e.target.dataset.sched), e.target.value);
+  });
+  $('#editor').addEventListener('keydown', (e) => {
+    if (e.target.dataset.sched !== undefined && e.key === 'Enter') { e.preventDefault(); e.target.blur(); }
+  });
+  $('#editor').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-sched-reset]');
+    if (!b) return;
+    const part = partOf(b);
+    if (part && schedService(part)) saveSched(part, Number(b.dataset.schedReset), '', true);
+  });
 
   // ---------- Weekly team email ----------
   // The note and extra notes are saved with Sunday morning's order; the email helper
@@ -1234,6 +1422,7 @@
   function flashStatus(text) {
     $('#status').className = 'status';
     $('#status').textContent = text;
+    $('#status').title = text;
     clearTimeout(flashStatus.timer);
     flashStatus.timer = setTimeout(renderStatus, 6000);
   }
@@ -1249,7 +1438,8 @@
     const dirty = sheet.some((p) => p.dirty);
     const anySaved = sheet.some((p) => saved.orders[p.key]);
     $('#status').className = 'status' + (dirty ? ' dirty' : '');
-    $('#status').textContent = dirty ? 'Unsaved changes (kept on this computer)' : anySaved ? 'Saved' : 'Not saved yet';
+    $('#status').textContent = dirty ? 'Unsaved changes' : anySaved ? 'Saved' : 'Not saved yet';
+    $('#status').title = dirty ? 'Unsaved changes, kept on this computer until you click Save' : $('#status').textContent;
     const svc = sheet.length && sheet[0].svc;
     $('#editLink').href = 'edit.html' + (svc ? '#' + encodeURIComponent(svc.date + '|' + svc.service) : '');
     $('#packetLink').href = 'packet.html' + (svc ? '?date=' + svc.date + (svc.service === 'Sunday AM' ? '' : '&service=' + encodeURIComponent(svc.service)) : '');
