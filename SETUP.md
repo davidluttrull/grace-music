@@ -201,6 +201,8 @@ The builder makes the printed order of service from the same Sheet. Open <https:
 
 1. Paste the new `Code.gs` into Apps Script and save.
 2. In the function dropdown, pick **setupOrderCode** and click **Run**. Open **Execution log**: the last line reads **Order of service code: 123456** with your own number. Keep it; the builder asks for it the first time you save, and that computer remembers it. Running it again shows the same code.
+
+   To skip typing it on a new computer or phone, open a page with `#code=` and the code on the end, like `builder.html#code=123456` (it works on `edit.html` and `packet.html` too). The page saves the code and takes it back out of the address bar. The part after `#` stays in the browser and never reaches GitHub. Keep that link private, since anyone who has it can save orders and change the schedule.
 3. Click **Deploy → Manage deployments**, the pencil icon, **New version**, then **Deploy**.
 
 To change the code, edit **ORDER_CODE** under **Project Settings → Script Properties**. The song packet page uses the same code, and each computer remembers it, so after a change the pages ask for the new one.

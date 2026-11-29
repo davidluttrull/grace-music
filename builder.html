@@ -366,6 +366,17 @@
     return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
   function store(fn) { try { return fn(window.localStorage); } catch (e) { return null; } }
+
+  // A link ending in #code=123456 saves the order of service code on this device, then takes it out of the
+  // address bar (and history) so it isn't left on screen or bookmarked. The part after # never reaches a server.
+  (() => {
+    const m = location.hash.match(/(?:^#|&)code=([^&]*)/);
+    if (!m) return;
+    const code = decodeURIComponent(m[1]).trim();
+    if (code) store((s) => s.setItem(CODE_KEY, code));
+    const rest = location.hash.replace(/(^#|&)code=[^&]*/, '$1').replace(/^#&/, '#');
+    history.replaceState(null, '', location.pathname + location.search + (rest === '#' ? '' : rest));
+  })();
   const clone = (x) => JSON.parse(JSON.stringify(x));
   function parseDate(key) { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d); }
   const fmt = (key, opts) => parseDate(key).toLocaleDateString('en-US', opts);
